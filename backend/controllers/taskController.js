@@ -1,64 +1,46 @@
+
+
+
+
+
+
+
+
 import Task from "../models/taskModel.js";
 
-// Create Task
-export const createTask = async (req, res) => {
-  try {
-    const { title } = req.body;
-
-    if (!title || title.trim() === "") {
-      return res.status(400).json({ message: "Title is required" });
-    }
-
-    const task = await Task.create({ title });
-
-    res.status(201).json(task);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
-
-// Get All Tasks
+// GET
 export const getTasks = async (req, res) => {
-  try {
-    const tasks = await Task.find().sort({ createdAt: -1 });
-
-    res.status(200).json(tasks);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
+  const tasks = await Task.find();
+  res.json(tasks);
 };
 
-// Update Task Status
+// CREATE
+export const createTask = async (req, res) => {
+  const task = new Task({
+    title: req.body.title,
+    status: "pending",
+  });
+
+  await task.save();
+  res.json(task);
+};
+
+// UPDATE (TOGGLE)
 export const updateTask = async (req, res) => {
-  try {
-    const task = await Task.findById(req.params.id);
+  const { status } = req.body;
 
-    if (!task) {
-      return res.status(404).json({ message: "Task not found" });
-    }
+  const task = await Task.findById(req.params.id);
 
-    // Toggle status
-    task.status = task.status === "pending" ? "done" : "pending";
+  task.status = status;
 
-    await task.save();
+  await task.save();
 
-    res.status(200).json(task);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
+  res.json(task);
 };
 
-// Delete Task
+// DELETE
 export const deleteTask = async (req, res) => {
-  try {
-    const task = await Task.findByIdAndDelete(req.params.id);
+  await Task.findByIdAndDelete(req.params.id);
 
-    if (!task) {
-      return res.status(404).json({ message: "Task not found" });
-    }
-
-    res.status(200).json({ message: "Task deleted successfully" });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
+  res.json({ message: "Deleted" });
 };
