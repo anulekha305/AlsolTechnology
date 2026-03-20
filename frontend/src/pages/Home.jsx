@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import TaskInput from "../components/TaskInput";
 import TaskList from "../components/TaskList";
@@ -11,7 +12,6 @@ import {
 function Home() {
   const [tasks, setTasks] = useState([]);
 
-  // Load tasks from backend
   const fetchTasks = async () => {
     try {
       const res = await getTasks();
@@ -25,7 +25,6 @@ function Home() {
     fetchTasks();
   }, []);
 
-  // Add task
   const addTask = async (title) => {
     try {
       await createTask({ title });
@@ -35,17 +34,22 @@ function Home() {
     }
   };
 
-  // Toggle status
+
   const toggleTask = async (id) => {
     try {
-      await updateTask(id);
+      const task = tasks.find((t) => t._id === id);
+
+      const newStatus =
+        task.status === "pending" ? "done" : "pending";
+
+      await updateTask(id, { status: newStatus });
+
       fetchTasks();
     } catch (error) {
       console.error(error);
     }
   };
 
-  // Delete task
   const handleDelete = async (id) => {
     try {
       await deleteTask(id);

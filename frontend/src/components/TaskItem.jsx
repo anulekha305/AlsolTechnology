@@ -1,3 +1,7 @@
+
+
+
+
 function TaskItem({ task, toggleTask, deleteTask }) {
   return (
     <li className="task-item">
@@ -24,14 +28,14 @@ function TaskItem({ task, toggleTask, deleteTask }) {
       <div className="buttons">
         <button
           className="toggle-btn"
-          onClick={() => toggleTask(task.id)}
+          onClick={() => toggleTask(task._id)}
         >
           {task.status === "pending" ? "Mark Done" : "Mark Pending"}
         </button>
 
         <button
           className="delete-btn"
-          onClick={() => deleteTask(task.id)}
+          onClick={() => deleteTask(task._id)}
         >
           Delete
         </button>
